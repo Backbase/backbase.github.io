@@ -29,13 +29,18 @@
     }
   }
 
+  &__avatar {
+    max-width: 200px;
+    max-height: 200px;
+  }
+
   aside {
     margin: 1rem 0;
     padding: 1rem 0;
     background-color: var(--blog-palette-neutral);
 
     mat-chip-row {
-      margin: 0 0.5rem
+      margin: 0 0.5rem;
     }
   }
 

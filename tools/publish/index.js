@@ -20,17 +20,17 @@ function updateMetaDate(filePath) {
 }
 
 async function moveUnpublishedDirectory(sourcePath, destinationRoot) {
-  if (!fs.existsSync(sourcePath)) { return; }
-  
+  if (!fs.existsSync(sourcePath)) {
+    return;
+  }
+
   const unpublished = fs.readdirSync(sourcePath);
 
   unpublished.forEach(async articlePath => {
     const unpublishedPath = path.join(sourcePath, articlePath);
     const filePath = path.join(unpublishedPath, 'post.md');
 
-    const utils = await loadEsmModule(
-      '../../dist/utils/esm2022/lib/permalink.mjs'
-    );
+    const utils = await loadEsmModule('../../dist/utils/fesm2022/utils.mjs');
 
     if (fs.existsSync(filePath)) {
       updateMetaDate(filePath);
@@ -46,8 +46,9 @@ async function moveUnpublishedDirectory(sourcePath, destinationRoot) {
         destinationRoot,
         utils.getPermalink(
           metaJsonObject.title,
-          metaJsonObject.date,
-          metaJsonObject.category
+          false,
+          metaJsonObject.category,
+          metaJsonObject.date
         )
       );
 
@@ -68,6 +69,11 @@ async function moveUnpublishedDirectory(sourcePath, destinationRoot) {
 
       // Remove the "unpublished" directory
       fs.rmdirSync(unpublishedPath);
+
+      if (isDirectoryEmpty(sourcePath)) {
+        fs.rmdirSync(sourcePath);
+      }
+
       console.log('Unpublished directory removed.');
     } else {
       console.log('No "unpublished" directory found.');
@@ -88,4 +94,13 @@ main();
 
 function loadEsmModule(modulePath) {
   return new Function('modulePath', `return import(modulePath);`)(modulePath);
+}
+
+function isDirectoryEmpty(path) {
+  let empty = false;
+  if (fs.existsSync(path)) {
+    const files = fs.readdirSync(path);
+    empty = !files?.length;
+  }
+  return empty;
 }

@@ -2,8 +2,18 @@
 
 @import 'prismjs/themes/prism-tomorrow.css';
 
+a {
+  text-decoration-color: var(--backbase-primary);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.25em;
+}
 .post {
   &__header {
+    h2.lead.mat-body-2 {
+      font-weight: normal;
+      font-size: 1.25em;
+    }
+
     margin: 3rem 1rem;
     @include responsive.up('lg') {
       display: flex;
@@ -15,6 +25,7 @@
         display: flex;
         flex-direction: column;
         justify-content: center;
+        flex-grow: 1;
 
         h2 {
           max-width: 60ch;
@@ -30,7 +41,7 @@
         position: relative;
       }
     }
-    
+
     &-filling {
       background: repeating-linear-gradient(
         55deg,
@@ -54,11 +65,18 @@
     @include responsive.up('lg') {
       display: flex;
       gap: 2rem;
+      align-items: center;
+    }
+
+    a {
+      text-decoration-color: transparent;
+      text-decoration-thickness: 0;
     }
   }
 
   &__content {
     display: flex;
+    overflow-x: hidden;
 
     .markdown-container {
       max-width: 100%;
@@ -67,7 +85,6 @@
     @include responsive.up('lg') {
       flex-direction: row-reverse;
       justify-content: space-between;
-      flex-grow: 2;
     }
   }
 
@@ -81,11 +98,12 @@
 
   &__content-text {
     @include responsive.up('sm') {
-      font-size: 1.2em; 
+      font-size: 1.2em;
     }
     line-height: 2;
 
-    p {
+    p,
+    figure {
       margin-bottom: 2rem;
     }
 
@@ -154,11 +172,6 @@
         bottom: 0.2rem;
       }
     }
-  }
-
-  a {
-    text-decoration-color: var(--blog-palette-accent);
-    text-decoration-thickness: 3px;
   }
 
   table {

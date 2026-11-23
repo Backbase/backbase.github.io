@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { Post } from '../../core/model/post.model';
@@ -9,10 +9,10 @@ import { MatChipsModule } from '@angular/material/chips';
 import { PostUrlPipe } from '../../core/utils/post-url.pipe';
 import { Category } from '../../core/model/categories.model';
 import { RouterLink } from '@angular/router';
+import { PostImageComponent } from '../post-image/post-image.component';
 
 @Component({
   selector: 'blog-post-item',
-  standalone: true,
   imports: [
     CommonModule,
     MatCardModule,
@@ -22,8 +22,10 @@ import { RouterLink } from '@angular/router';
     MatChipsModule,
     PostUrlPipe,
     RouterLink,
+    PostImageComponent,
   ],
   templateUrl: './post-item.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './post-item.component.scss',
 })
 export class PostItemComponent {

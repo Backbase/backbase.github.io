@@ -6,6 +6,9 @@ export enum Category {
   'sdlc' = 'SDLC',
   'career' = 'Career',
   'principles' = 'Principles',
+  'meetups' = 'meetups',
   'qa' = 'Quality Assurance',
   'mobile' = 'Mobile',
 }
+
+export const SpecialCategories = ['principles', 'meetups'];

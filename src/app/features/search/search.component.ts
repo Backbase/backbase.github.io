@@ -1,4 +1,10 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  OnInit,
+  Output,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -7,17 +13,17 @@ import {
   MatAutocompleteSelectedEvent,
 } from '@angular/material/autocomplete';
 import { AsyncPipe } from '@angular/common';
-import { map, Observable, switchMap } from 'rxjs';
+import { debounceTime, filter, map, Observable, switchMap, tap } from 'rxjs';
 import { MatIconModule } from '@angular/material/icon';
 import { PostsService } from '../../core/services/posts.service';
 import { Post } from '../../core/model/post.model';
 import { Router } from '@angular/router';
 import { getPermalink } from '@blog/utils';
 import { HighlightDirective } from './highlight.directive';
+import { ObservabilityService } from '../../core/services/observability.service';
 
 @Component({
   selector: 'blog-search',
-  standalone: true,
   imports: [
     FormsModule,
     MatFormFieldModule,
@@ -29,6 +35,7 @@ import { HighlightDirective } from './highlight.directive';
     HighlightDirective,
   ],
   templateUrl: './search.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './search.component.scss',
 })
 export class SearchComponent implements OnInit {
@@ -41,7 +48,8 @@ export class SearchComponent implements OnInit {
 
   constructor(
     private postsService: PostsService,
-    private router: Router
+    private router: Router,
+    private observabilityService: ObservabilityService
   ) {}
 
   ngOnInit() {
@@ -52,6 +60,20 @@ export class SearchComponent implements OnInit {
           .pipe(map(({ posts }) => posts || []));
       })
     );
+
+    this.control.valueChanges
+      .pipe(
+        filter(search => typeof search === 'string' && search.length > 3),
+        debounceTime(1000)
+      )
+      .subscribe(search => {
+        this.observabilityService.publishEvent(
+          {
+            'search.term': <string>search,
+          },
+          'search'
+        );
+      });
   }
 
   displayFn(post: Post): string {
@@ -61,7 +83,7 @@ export class SearchComponent implements OnInit {
   goToPost(event: MatAutocompleteSelectedEvent) {
     const post: Post = event.option.value;
     this.router.navigateByUrl(
-      getPermalink(post.title, post.date, post.category)
+      getPermalink(post.title, post.specialCategory, post.category, post.date)
     );
     this.control.setValue('');
     this.complete.emit();

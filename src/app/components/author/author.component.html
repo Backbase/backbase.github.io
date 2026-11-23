@@ -5,14 +5,12 @@
       sm: size === 'sm',
       md: size === 'md',
       lg: size === 'lg',
-      muted: muted
-    }"
-    [attr.data-role]="profileUrl ? 'button' : ''"
-    [routerLink]="'/' + profileUrl"
-  >
-    <div
+      muted: muted,
+    }">
+    <blog-avatar
       class="author__avatar"
-      [ngStyle]="{ 'background-image': 'url(' + imagePath + ')' }"></div>
+      [url]="$safeNavigationMigration(author.displayAvatar?.[size])"
+      format="circle"></blog-avatar>
     <div class="author__details">
       <div class="author__fullname">{{ author.fullname }}</div>
       @if (size === 'lg') {

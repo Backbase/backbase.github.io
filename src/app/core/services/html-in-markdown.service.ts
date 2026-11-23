@@ -1,23 +1,49 @@
-import { DOCUMENT } from '@angular/common';
-import { Inject, Injectable } from '@angular/core';
+import {
+  Inject,
+  Injectable,
+  PLATFORM_ID,
+  DOCUMENT,
+} from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class HtmlInMarkdownService {
+  private readonly isBrowser: boolean;
 
-  constructor(@Inject(DOCUMENT) private document: Document) { }
+  constructor(
+    @Inject(DOCUMENT) private document: Document,
+    @Inject(PLATFORM_ID) platformId: object
+  ) {
+    this.isBrowser = isPlatformBrowser(platformId);
+  }
 
   add(html: string) {
-    return `<iframe src="about:blank" data-content="${this.document.defaultView?.window.btoa(html)}"></iframe>`
+    if (html.startsWith('<br') || html.startsWith('<!--')) {
+      return html;
+    }
+
+    return `<iframe src="about:blank" data-content="${this.document.defaultView?.window.btoa?.(html)}"></iframe>`;
   }
 
   parseAll() {
+    if (!this.isBrowser) {
+      return;
+    }
+
     const frames = this.document.querySelectorAll('iframe[data-content]');
     frames.forEach(iframe => {
-      const content = this.document.defaultView?.window.atob(iframe.getAttribute('data-content') ?? '');
+      const contentWindow = (iframe as HTMLIFrameElement).contentWindow;
+      if (!contentWindow) {
+        return;
+      }
+
+      const content = this.document.defaultView?.window.atob?.(
+        iframe.getAttribute('data-content') ?? ''
+      );
       iframe.removeAttribute('data-content');
-      const frameDoc = (iframe as any).contentWindow.document as Document;
+      const frameDoc = contentWindow.document;
       frameDoc.open();
       frameDoc.write(`
       <html>

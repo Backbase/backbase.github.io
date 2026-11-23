@@ -1,14 +1,15 @@
-import { Component, Inject, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { Author } from '../../core/model/author.model';
 import { NgClass, NgStyle } from '@angular/common';
-import { AUTHORS_AVATAR_PATH_TOKEN } from '../../core/config/configuration-tokens';
 import { RouterLink } from '@angular/router';
+import { ImageSize } from '../../core/model/content.model';
+import { AvatarComponent } from '../avatar/avatar.component';
 
 @Component({
   selector: 'blog-author',
-  standalone: true,
-  imports: [NgStyle, NgClass, RouterLink],
+  imports: [NgStyle, NgClass, RouterLink, AvatarComponent],
   templateUrl: './author.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './author.component.scss',
 })
 export class AuthorComponent {
@@ -22,20 +23,10 @@ export class AuthorComponent {
       };
     } else {
       this.author = value;
-      this.profileUrl = this.author.url;
     }
   }
-  @Input() size: string = 'sm';
+  @Input() size: ImageSize = 'sm';
   @Input() muted = false;
 
   author!: Author;
-  profileUrl: string | undefined;
-
-  get imagePath() {
-    return `${this.basePath}/${this.size}/${this.author.avatar}`;
-  }
-
-  constructor(
-    @Inject(AUTHORS_AVATAR_PATH_TOKEN) protected basePath: string,
-  ) {}
 }

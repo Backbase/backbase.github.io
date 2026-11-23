@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { AuthorsService } from '../../core/services/authors.service';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map, Observable, switchMap, tap, withLatestFrom } from 'rxjs';
@@ -16,7 +16,6 @@ import { MatButtonModule } from '@angular/material/button';
 
 @Component({
   selector: 'blog-author',
-  standalone: true,
   imports: [
     AsyncPipe,
     PostsListComponent,
@@ -28,6 +27,7 @@ import { MatButtonModule } from '@angular/material/button';
     MatButtonModule,
   ],
   templateUrl: './author.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './author.component.scss',
 })
 export class AuthorComponent {
@@ -42,7 +42,7 @@ export class AuthorComponent {
             param?.toLowerCase().replace(/\W/g, '')
         )?.[1]
     ),
-    tap((author) => {
+    tap(author => {
       if (!author) {
         this.notFound = true;
       }
@@ -51,7 +51,11 @@ export class AuthorComponent {
   posts$: Observable<Post[] | undefined> = this.author$.pipe(
     switchMap(author =>
       this.postsService.getPosts(undefined, undefined, false, (post: Post) =>
-        post.authors.includes(author?.fullname ?? '')
+        post.authors
+          .map(author =>
+            typeof author === 'string' ? author : author.fullname
+          )
+          .includes(author?.fullname ?? '')
       )
     ),
     map(({ posts }) => posts)
