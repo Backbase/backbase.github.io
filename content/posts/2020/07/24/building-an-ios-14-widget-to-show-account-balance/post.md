@@ -24,9 +24,7 @@ Right there on your home screen you have meaningful information from your apps w
 ![widgets](assets/3_UxHjauYTAjko.png)
 
 
-<div align="center">
-<blockquote class="twitter-tweet"><p lang="en" dir="ltr">The fact that your apps can now take up to 12 icons spaces with a widget make it the most important iOS feature since forever. It&#39;ll give insane engagement and usage to apps that provide valuable widgets. This is the biggest feature in iOS history for apps developers IMO.</p>&mdash; Thomas Ricouard (@Dimillian) <a href="https://twitter.com/Dimillian/status/1275776420686553089?ref_src=twsrc%5Etfw">June 24, 2020</a></blockquote> <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
-</div>
+<iframe src="https://platform.twitter.com/embed/Tweet.html?id=1275776420686553089&dnt=true" width="550" height="290" title="Thomas Ricouard (@Dimillian) on X, June 24, 2020" frameborder="0" scrolling="no"></iframe>
 
 ## **Things to consider**
 
