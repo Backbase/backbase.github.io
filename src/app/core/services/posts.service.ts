@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@angular/core';
-import { Observable, map, shareReplay, withLatestFrom } from 'rxjs';
+import { Observable, map, shareReplay, throwError, withLatestFrom } from 'rxjs';
 import { Post, PostContent, Posts } from '../model/post.model';
 import { HttpClient } from '@angular/common/http';
 import { extractPostMetaData } from '@blog/utils';
@@ -13,6 +13,9 @@ import { AuthorsList } from '../model/author.model';
 import { Location } from '../model/locations.model';
 
 const POSTS_PER_PAGE = 12;
+// Route params arrive decoded, so an encoded "%2F%2Fhost" segment would turn the
+// relative post.md fetch into a request to another origin.
+const POST_PATH_SEGMENT = /^[a-z0-9-]+$/;
 
 @Injectable({
   providedIn: 'root',
@@ -89,6 +92,9 @@ export class PostsService {
   }
 
   getPost(permalink: string | null): Observable<PostContent> {
+    if (!isValidPostPath(permalink)) {
+      return throwError(() => new Error(`Invalid post path: ${permalink}`));
+    }
     return this.markdownService.getSource(`${permalink}/post.md`).pipe(
       withLatestFrom(this.authorsService.getAuthors()),
       map(
@@ -189,4 +195,11 @@ export class PostsService {
     }
     return undefined;
   }
+}
+
+function isValidPostPath(permalink: string | null): permalink is string {
+  return (
+    !!permalink &&
+    permalink.split('/').every(segment => POST_PATH_SEGMENT.test(segment))
+  );
 }

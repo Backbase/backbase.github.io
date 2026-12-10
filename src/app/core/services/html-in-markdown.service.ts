@@ -1,10 +1,17 @@
-import {
-  Inject,
-  Injectable,
-  PLATFORM_ID,
-  DOCUMENT,
-} from '@angular/core';
+import { Inject, Injectable, PLATFORM_ID, DOCUMENT } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+
+// Must match the message type posted by src/assets/embed-resize.js.
+const HEIGHT_MESSAGE_TYPE = 'blog-embed-height';
+
+// Without allow-same-origin the frame gets an opaque origin, so embedded HTML
+// cannot reach the parent document, its cookies or its storage.
+const FRAME_SANDBOX = [
+  'allow-scripts',
+  'allow-popups',
+  'allow-popups-to-escape-sandbox',
+  'allow-top-navigation-by-user-activation',
+].join(' ');
 
 @Injectable({
   providedIn: 'root',
@@ -17,6 +24,11 @@ export class HtmlInMarkdownService {
     @Inject(PLATFORM_ID) platformId: object
   ) {
     this.isBrowser = isPlatformBrowser(platformId);
+    if (this.isBrowser) {
+      this.document.defaultView?.addEventListener('message', event =>
+        this.resizeFrame(event)
+      );
+    }
   }
 
   add(html: string) {
@@ -24,7 +36,7 @@ export class HtmlInMarkdownService {
       return html;
     }
 
-    return `<iframe src="about:blank" data-content="${this.document.defaultView?.window.btoa?.(html)}"></iframe>`;
+    return `<iframe sandbox="${FRAME_SANDBOX}" data-content="${this.document.defaultView?.window.btoa?.(html)}"></iframe>`;
   }
 
   parseAll() {
@@ -32,33 +44,40 @@ export class HtmlInMarkdownService {
       return;
     }
 
-    const frames = this.document.querySelectorAll('iframe[data-content]');
+    const frames = this.document.querySelectorAll<HTMLIFrameElement>(
+      'iframe[data-content]'
+    );
     frames.forEach(iframe => {
-      const contentWindow = (iframe as HTMLIFrameElement).contentWindow;
-      if (!contentWindow) {
-        return;
-      }
-
       const content = this.document.defaultView?.window.atob?.(
         iframe.getAttribute('data-content') ?? ''
       );
       iframe.removeAttribute('data-content');
-      const frameDoc = contentWindow.document;
-      frameDoc.open();
-      frameDoc.write(`
+      iframe.setAttribute('data-embed', '');
+      iframe.srcdoc = `
       <html>
         <head>
           <base target="_parent">
         </head>
         <body style="margin: 0">
+          <script src="/assets/embed-resize.js"></script>
           ${content}
         </body>
       </html>
-    `);
-      frameDoc.close();
-      new MutationObserver(() => {
-        iframe.setAttribute('style', `height: ${frameDoc.body.scrollHeight}px`);
-      }).observe(frameDoc.body, { childList: true });
+    `;
     });
+  }
+
+  private resizeFrame({ source, data }: MessageEvent) {
+    if (data?.type !== HEIGHT_MESSAGE_TYPE || !Number.isFinite(data.height)) {
+      return;
+    }
+    const frames =
+      this.document.querySelectorAll<HTMLIFrameElement>('iframe[data-embed]');
+    const iframe = Array.from(frames).find(
+      frame => frame.contentWindow === source
+    );
+    if (iframe) {
+      iframe.style.height = `${Math.max(0, data.height)}px`;
+    }
   }
 }
